@@ -38,7 +38,8 @@ test('los empates comparten puesto', () => {
 
 test('al quitar respuestas vacías se conserva la correcta', () => {
   const q = cleanQuestion({ text: ' Hola ', options: ['', 'uno', '', 'dos'], correct: 3 });
-  assert.deepEqual(q, { text: 'Hola', options: ['uno', 'dos'], correct: 1, time: 20, note: '' });
+  assert.deepEqual(q, { text: 'Hola', options: ['uno', 'dos'], correct: 1, time: 20, note: '', music: 'fondo' });
+  assert.equal(cleanQuestion({ text: 'x', options: ['a', 'b'], correct: 0, music: 'ninguna' }).music, 'ninguna');
   assert.throws(() => cleanQuestion({ text: 'x', options: ['a', 'b', ''], correct: 2 }), /correcta/);
   assert.throws(() => cleanQuestion({ text: 'x', options: ['a'], correct: 0 }), /dos respuestas/);
   assert.throws(() => cleanQuestion({ options: ['a', 'b'], correct: 0 }), /texto/);

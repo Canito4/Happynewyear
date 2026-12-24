@@ -47,6 +47,8 @@ export function ranking(players, scores) {
   return rows;
 }
 
+export const MUSIC = ['fondo', 'propia', 'ninguna'];
+
 /** Revisa y limpia una pregunta del panel o de un archivo. Lanza un error legible si algo falta. */
 export function cleanQuestion(raw) {
   const text = String(raw?.text ?? '').trim();
@@ -58,5 +60,5 @@ export function cleanQuestion(raw) {
   const correct = options.findIndex((o) => o.right);
   if (correct < 0) throw new Error('Marca cuál es la respuesta correcta.');
   const time = Math.min(Math.max(Math.round(Number(raw.time)) || 20, 5), 120);
-  return { text, options: options.map((o) => o.text), correct, time, note: String(raw.note ?? '').trim() };
+  return { text, options: options.map((o) => o.text), correct, time, note: String(raw.note ?? '').trim(), music: MUSIC.includes(raw.music) ? raw.music : 'fondo' };
 }
