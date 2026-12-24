@@ -1,0 +1,21 @@
+{
+  "name": "quiz-nochevieja",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:local": "VITE_EMULATOR=1 vite",
+    "emulators": "npx firebase-tools@14 emulators:start --only auth,database --project demo-quiz",
+    "build": "vite build",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "firebase": "^13.5.1",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}

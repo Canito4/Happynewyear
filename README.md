@@ -1,1 +1,75 @@
-# Happynewyear
+# El quiz de Nochevieja
+
+Un concurso en directo para la fiesta de fin de año. La pantalla grande muestra las preguntas y cada invitado responde desde su móvil. No hay que instalar nada ni crear cuentas.
+
+- **Invitados:** escanean el QR, escriben su nombre y responden. Solo hay una respuesta correcta, y acertar rápido da más puntos (de 1000 a 500).
+- **Pantalla grande:** QR, preguntas y fotos, tiempo en forma de doce uvas, clasificación y podio.
+- **Organizadores:** un panel para añadir preguntas, fotos y anécdotas, también desde el móvil.
+
+## Cómo se juega
+
+1. Entra en el panel (`…/#/panel`) con la clave de organizador y prepara las preguntas.
+2. Pulsa **Nueva partida**. Se abre la pantalla grande (`…/#/pantalla`), pensada para una tele o un portátil.
+3. Los invitados escanean el QR. Para quitar a alguien de la lista, toca su nombre dos veces.
+4. Avanza con el botón amarillo, la barra espaciadora o la flecha derecha.
+
+Las preguntas se copian al crear la partida: si cambias alguna después, crea una partida nueva. Si se recarga un móvil o la pantalla grande, la partida continúa donde estaba. Solo se guarda la última partida.
+
+El otro organizador puede abrir `…/#/pantalla` en su móvil y usarlo como mando.
+
+## Puesta en marcha
+
+Solo se hace una vez. Usa el [plan gratuito de Firebase](https://firebase.google.com/pricing) (Spark), que admite 100 móviles conectados a la vez y no pide tarjeta. Es más cómodo desde un ordenador.
+
+1. **Proyecto.** En la [consola de Firebase](https://console.firebase.google.com/) crea un proyecto. Google Analytics no hace falta.
+2. **Base de datos.** En *Databases & Storage > Realtime Database* pulsa **Create database**, elige Bélgica (`europe-west1`) y **Locked mode**.
+3. **Reglas.** En la pestaña *Rules*, sustituye todo por el contenido de [`database.rules.json`](database.rules.json). Cambia `TU_CLAVE` por una clave larga, de 10 caracteres o más, y pulsa **Publish**. No subas esa clave a GitHub.
+4. **Acceso anónimo.** En *Security > Authentication > Sign-in method* activa **Anonymous**. Así cada móvil tiene su identidad sin pedir una cuenta.
+5. **Configuración.** En los ajustes del proyecto, *Your apps*, registra una app web (`</>`) y copia el objeto `firebaseConfig` en [`src/firebase-config.js`](src/firebase-config.js). Comprueba que incluye `databaseURL`; si no, copia la dirección que sale en Realtime Database.
+6. **GitHub Pages.** En *Settings > Pages* del repositorio, elige **GitHub Actions** como origen. Cada cambio en `main` se publica solo.
+
+`firebaseConfig` no es secreto: viaja a todos los navegadores. Lo que protege los datos son las reglas.
+
+## Privacidad
+
+Este repositorio es público. **No subas aquí preguntas reales ni fotos de los invitados.** Se guardan en Firebase, donde solo los organizadores pueden leerlas; quien tenga el código de la partida ve cada pregunta cuando sale. La copia que descargas del panel también las contiene.
+
+Las respuestas correctas no llegan a los móviles hasta que se acaba el tiempo, y las reglas impiden responder tarde, responder dos veces o cambiar la puntuación.
+
+Después de la fiesta puedes borrar todo eliminando el proyecto de Firebase.
+
+## Desarrollo
+
+Hace falta Node 22 o posterior.
+
+```sh
+npm install
+npm test             # reglas de puntuación
+npm run dev          # usa el Firebase configurado
+```
+
+Para trabajar sin tocar los datos reales (requiere Java 21), pon una clave en tu copia local de las reglas y arranca en dos terminales:
+
+```sh
+npm run emulators
+npm run dev:local
+```
+
+| Archivo | Qué hace |
+| --- | --- |
+| `src/game.js` | Puntos, clasificación y validación de preguntas |
+| `src/host.js` | Pasos de la partida: preguntar, resolver, clasificar |
+| `src/views/player.js` | Móvil del invitado |
+| `src/views/screen.js` | Pantalla grande |
+| `src/views/panel.js` | Panel de organizadores |
+| `database.rules.json` | Quién puede leer y escribir cada dato |
+
+El panel importa archivos JSON con una lista de preguntas:
+
+```json
+[
+  { "text": "¿…?", "options": ["A", "B", "C", "D"], "correct": 1, "time": 20, "note": "Anécdota opcional" }
+]
+```
+
+`correct` empieza a contar en 0. Se puede añadir `photo` con una imagen `data:image/…`.
