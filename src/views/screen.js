@@ -2,7 +2,7 @@ import qrcode from 'qrcode-generator';
 import { read, serverNow, watch } from '../firebase.js';
 import { ranking } from '../game.js';
 import { askQuestion, finish, removePlayer, revealAnswer, showRanking } from '../host.js';
-import { isMuted, play, startMusic, stopMusic, toggleMuted, wakeAudio } from '../sound.js';
+import { isMuted, play, startClip, stopClip, toggleMuted, wakeAudio } from '../sound.js';
 import { action, confetti, confirmButton, grapes, h, keepAwake, shape } from '../ui.js';
 
 const GRACE_MS = 900; // margen para respuestas que salieron a tiempo por una red lenta
@@ -20,7 +20,7 @@ export function screenView(root) {
   let shown;
   let onTick = () => {};
   let revealing = false;
-  let musicKey = null;
+  let clipKey = null;
   let nextClip = {}; // audio de la siguiente pregunta, descargado con antelación
 
   const releaseScreen = keepAwake();
@@ -31,9 +31,9 @@ export function screenView(root) {
     stopPhoto();
     stopAnswers = stopPhoto = () => {};
     answersKey = photoKey = shown = undefined;
-    musicKey = null;
+    clipKey = null;
     nextClip = {};
-    stopMusic();
+    stopClip();
     data = {};
     code = value;
     if (!code) {
@@ -72,17 +72,17 @@ export function screenView(root) {
     return nextClip.data;
   }
 
-  function followMusic() {
+  function followClip() {
     const { state, questions } = data;
     const wanted = state.phase === 'question' ? state.qKey : null;
-    if (wanted !== musicKey) {
-      musicKey = wanted;
+    if (wanted !== clipKey) {
+      clipKey = wanted;
       const q = wanted && questions[state.index];
-      if (q && q.music !== 'ninguna') startMusic({ variation: state.index, loadClip: q.music === 'propia' && (() => clipFor(q)) });
-      else stopMusic();
+      if (q?.hasAudio) startClip(clipFor(q));
+      else stopClip();
     }
     const upcoming = state.phase === 'lobby' ? questions[0] : state.phase !== 'question' && questions[state.index + 1];
-    if (upcoming?.music === 'propia') clipFor(upcoming);
+    if (upcoming?.hasAudio) clipFor(upcoming);
   }
 
   async function reveal() {
@@ -106,7 +106,7 @@ export function screenView(root) {
     onTick = () => {};
     root.dataset.screen = state.phase;
     root.replaceChildren(...screens[state.phase](), controls());
-    followMusic();
+    followClip();
     if (!before) return; // al recargar no se repiten sonidos
     if (state.phase === 'question' && open && !before[2]) play('open');
     if (state.phase === 'reveal' && before[0] !== 'reveal') play('reveal');
@@ -242,7 +242,7 @@ export function screenView(root) {
     window.removeEventListener('keydown', onKey);
     window.removeEventListener('keydown', wakeAudio);
     window.removeEventListener('pointerdown', wakeAudio);
-    stopMusic();
+    stopClip();
     releaseScreen();
     stopCurrent();
     stopAnswers();

@@ -3,10 +3,31 @@ const RATE = 24000; // mono a 24 kHz: 30 segundos ocupan unos 2 MB en la base de
 
 /** Abre una canción o nota de voz para poder recortarla. */
 export async function openAudio(file) {
+  const bytes = await file.arrayBuffer();
+  const context = new OfflineAudioContext(1, 1, RATE);
   try {
-    return await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await file.arrayBuffer());
+    return await context.decodeAudioData(bytes.slice(0)); // copia: el navegador vacía la que recibe
   } catch {
-    throw new Error('No puedo abrir ese audio. Prueba con un archivo MP3 o M4A.');
+    try {
+      return await openVoiceNote(context, new Uint8Array(bytes));
+    } catch {
+      throw new Error('No puedo abrir ese archivo. Prueba con una canción en MP3 o M4A, o con una nota de voz.');
+    }
+  }
+}
+
+/** Notas de voz de WhatsApp (Ogg Opus), que los iPhone sin actualizar no saben abrir. */
+async function openVoiceNote(context, bytes) {
+  const { OggOpusDecoder } = await import('ogg-opus-decoder');
+  const decoder = new OggOpusDecoder();
+  try {
+    await decoder.ready;
+    const { channelData, samplesDecoded, sampleRate } = await decoder.decodeFile(bytes);
+    const buffer = context.createBuffer(channelData.length, samplesDecoded, sampleRate);
+    channelData.forEach((samples, i) => buffer.copyToChannel(samples, i));
+    return buffer;
+  } finally {
+    decoder.free();
   }
 }
 

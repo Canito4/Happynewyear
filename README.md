@@ -4,7 +4,7 @@ Un concurso en directo para la fiesta de fin de año. La pantalla grande muestra
 
 - **Invitados:** escanean el QR, escriben su nombre y responden. Solo hay una respuesta correcta, y acertar rápido da más puntos (de 1000 a 500).
 - **Pantalla grande:** QR, preguntas y fotos, tiempo en forma de doce uvas, clasificación y podio.
-- **Música:** suena en la pantalla grande mientras se responde. Cada pregunta puede llevar la de fondo, un audio tuyo o ninguna.
+- **Canciones y audios:** cada pregunta puede llevar un trozo de canción o una nota de voz, que suena en la pantalla grande mientras se responde.
 - **Organizadores:** un panel para añadir preguntas, fotos, audios y anécdotas, también desde el móvil.
 
 ## Cómo se juega
@@ -18,7 +18,7 @@ Las preguntas se copian al crear la partida: si cambias alguna después, crea un
 
 El otro organizador puede abrir `…/#/pantalla` en su móvil y usarlo como mando. Que pulse **Silenciar** para que no suene en los dos sitios.
 
-Para poner una canción hace falta el archivo (MP3, M4A…); no sirven enlaces de Spotify ni de YouTube. El panel guarda solo el trozo elegido, de hasta 30 segundos.
+Para poner una canción o un audio hace falta el archivo (MP3, M4A, nota de voz de WhatsApp…); no sirven enlaces de Spotify ni de YouTube. El panel guarda solo el trozo elegido, de hasta 30 segundos.
 
 ## Puesta en marcha
 
@@ -65,7 +65,7 @@ npm run dev:local
 | `src/views/player.js` | Móvil del invitado |
 | `src/views/screen.js` | Pantalla grande |
 | `src/views/panel.js` | Panel de organizadores |
-| `src/sound.js`, `src/clip.js` | Efectos y música de fondo; recorte de los audios propios |
+| `src/sound.js`, `src/clip.js` | Efectos y audios; recorte de canciones y notas de voz |
 | `database.rules.json` | Quién puede leer y escribir cada dato |
 
 El panel importa archivos JSON con una lista de preguntas:
@@ -76,4 +76,4 @@ El panel importa archivos JSON con una lista de preguntas:
 ]
 ```
 
-`correct` empieza a contar en 0. Se puede añadir `photo` con una imagen `data:image/…`, y `"music": "propia"` con `audio` (`data:audio/…`). `music` también admite `fondo` y `ninguna`.
+`correct` empieza a contar en 0. Se puede añadir `photo` con una imagen `data:image/…`, y `audio` con un sonido `data:audio/…`.
