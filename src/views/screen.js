@@ -118,12 +118,23 @@ export function screenView(root) {
     onTick = () => {};
     root.dataset.screen = state.phase;
     root.replaceChildren(...screens[state.phase](), controls());
+    fitText();
     followClip();
     followAnswerPhoto();
     if (!before) return; // al recargar no se repiten sonidos
     if (state.phase === 'question' && open && !before[2]) play('open');
     if (state.phase === 'reveal' && before[0] !== 'reveal') play('reveal');
     if (state.phase === 'final' && before[0] !== 'final') { play('final'); confetti(); }
+  }
+
+  /** Encoge los textos hasta que la pregunta entera quepa en la pantalla, dejando sitio a la foto. */
+  function fitText() {
+    root.style.removeProperty('--fit');
+    const stage = root.querySelector('.stage');
+    if (!stage || matchMedia('(max-width: 700px)').matches) return; // en un móvil se desliza
+    const photoRoom = stage.querySelector('img') ? root.clientHeight * 0.25 : 0;
+    const fits = () => root.scrollHeight <= root.clientHeight + 1 && stage.scrollHeight <= stage.clientHeight + 1 && stage.clientHeight >= photoRoom;
+    for (let size = 0.95; size > 0.35 && !fits(); size -= 0.05) root.style.setProperty('--fit', size.toFixed(2));
   }
 
   function advance() {
@@ -150,6 +161,7 @@ export function screenView(root) {
     goOn(e);
   };
   window.addEventListener('keydown', onKey);
+  window.addEventListener('resize', fitText);
   window.addEventListener('keydown', wakeAudio);
   window.addEventListener('pointerdown', wakeAudio);
 
@@ -254,6 +266,8 @@ export function screenView(root) {
   return () => {
     clearInterval(ticker);
     window.removeEventListener('keydown', onKey);
+    window.removeEventListener('resize', fitText);
+    root.style.removeProperty('--fit');
     window.removeEventListener('keydown', wakeAudio);
     window.removeEventListener('pointerdown', wakeAudio);
     stopClip();

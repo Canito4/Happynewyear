@@ -2,7 +2,7 @@
 
 export const LEAD_MS = 4000; // tiempo para leer la pregunta antes de ver las respuestas
 export const MAX_POINTS = 1000;
-export const MAX_QUESTIONS = 20; // por partida
+export const DEAL_SIZE = 20; // tamaño de las partidas al repartir; a mano caben las que se quiera
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sin 0/O ni 1/I/L
 
 export function newCode(random = Math.random) {
@@ -78,7 +78,6 @@ export function readQuizFile(parsed) {
   const sets = parsed.partidas.map((set, i) => {
     const name = String(set?.name ?? '').trim() || `Partida ${i + 1}`;
     const questions = clean(set?.questions, name);
-    if (questions.length > MAX_QUESTIONS) throw new Error(`${name}: como mucho caben ${MAX_QUESTIONS} preguntas.`);
     const repeated = questions.find((q, j) => questions.findIndex((other) => sameText(other, q)) < j);
     if (repeated) throw new Error(`${name}: se repite «${repeated.text}».`);
     return { name, questions };
@@ -88,14 +87,14 @@ export function readQuizFile(parsed) {
 
 export const sameText = (a, b) => a.text.trim().toLowerCase() === b.text.trim().toLowerCase();
 
-/** Mezcla las preguntas y las reparte en el menor número de partidas, de tamaño parecido. */
+/** Mezcla las preguntas y las reparte en partidas de tamaño parecido, de hasta DEAL_SIZE. */
 export function dealQuestions(questions, random = Math.random) {
   const mixed = [...questions];
   for (let i = mixed.length - 1; i > 0; i -= 1) {
     const j = Math.floor(random() * (i + 1));
     [mixed[i], mixed[j]] = [mixed[j], mixed[i]];
   }
-  const groups = Array.from({ length: Math.ceil(mixed.length / MAX_QUESTIONS) }, () => []);
+  const groups = Array.from({ length: Math.ceil(mixed.length / DEAL_SIZE) }, () => []);
   mixed.forEach((q, i) => groups[i % groups.length].push(q));
   return groups;
 }

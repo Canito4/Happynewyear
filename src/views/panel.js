@@ -1,6 +1,6 @@
 import { newId, patch, read, watch, write } from '../firebase.js';
 import { CLIP_SECONDS, cutClip, openAudio } from '../clip.js';
-import { MAX_QUESTIONS, cleanQuestion, dealQuestions, readQuizFile, sameText } from '../game.js';
+import { cleanQuestion, dealQuestions, readQuizFile, sameText } from '../game.js';
 import { createGame, loadQuestions, loadSets } from '../host.js';
 import { shrinkPhoto } from '../photo.js';
 import { sampleQuestions } from '../sample-questions.js';
@@ -160,17 +160,16 @@ export function panelView(root) {
       q?.hasPhoto ? read(`quiz/photos/${q.id}`) : null,
       q?.hasAnswerPhoto ? read(`quiz/answerPhotos/${q.id}`) : null,
     ]);
-    const text = h('textarea', { id: 'q-text', rows: 2, maxLength: 160, required: true, value: q?.text || '' });
-    const options = [0, 1, 2, 3].map((i) => h('input', { maxLength: 60, value: q?.options[i] || '', ariaLabel: `Respuesta ${i + 1}`, placeholder: i > 1 ? 'Opcional' : '' }));
+    const text = h('textarea', { id: 'q-text', rows: 2, required: true, value: q?.text || '' });
+    const options = [0, 1, 2, 3].map((i) => h('input', { value: q?.options[i] || '', ariaLabel: `Respuesta ${i + 1}`, placeholder: i > 1 ? 'Opcional' : '' }));
     const radios = [0, 1, 2, 3].map((i) => h('input', { type: 'radio', name: 'correct', checked: q ? q.correct === i : false, ariaLabel: `La respuesta ${i + 1} es la correcta` }));
     const time = h('select', { id: 'q-time' }, [10, 15, 20, 30, 45, 60].map((s) => h('option', { value: s, selected: s === (q?.time || 20) }, `${s} segundos`)));
     if (q && ![...time.options].some((o) => Number(o.value) === q.time)) time.append(h('option', { value: q.time, selected: true }, `${q.time} segundos`));
-    const room = (set) => set.id === q?.set || inSet(set.id).length < MAX_QUESTIONS;
-    const chosen = q ? q.set : sets.find(room)?.id;
+    const chosen = q ? q.set : sets[0]?.id;
     const setPicker = h('select', { id: 'q-set' },
-      sets.map((set) => h('option', { value: set.id, selected: set.id === chosen, disabled: !room(set) }, room(set) ? set.name : `${set.name} (completa)`)),
+      sets.map((set) => h('option', { value: set.id, selected: set.id === chosen }, set.name)),
       h('option', { value: '', selected: !sets.some((set) => set.id === chosen) }, 'Suelta, sin partida'));
-    const note = h('textarea', { id: 'q-note', rows: 2, maxLength: 200, value: q?.note || '' });
+    const note = h('textarea', { id: 'q-note', rows: 2, value: q?.note || '' });
     const questionPhoto = photoField('q-photo', photo);
     const revealPhoto = photoField('q-answer-photo', answerPhoto);
 
@@ -204,7 +203,6 @@ export function panelView(root) {
       const id = q?.id || newId();
       const set = setPicker.value || null;
       const mates = set ? inSet(set).filter((other) => other.id !== id) : [];
-      if (mates.length >= MAX_QUESTIONS) throw new Error(`Esa partida ya tiene ${MAX_QUESTIONS} preguntas.`);
       if (mates.some((other) => sameText(other, clean))) throw new Error('Esa pregunta ya está en la partida.');
       const before = questions.find((other) => other.id === id);
       const order = before && (before.set || null) === set ? before.order : nextOrder();

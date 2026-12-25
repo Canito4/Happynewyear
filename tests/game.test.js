@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pointsFor, scoreQuestion, countChoices, ranking, cleanQuestion, newCode, readQuizFile, dealQuestions, MAX_QUESTIONS } from '../src/game.js';
+import { pointsFor, scoreQuestion, countChoices, ranking, cleanQuestion, newCode, readQuizFile, dealQuestions, DEAL_SIZE } from '../src/game.js';
 import { sampleQuestions } from '../src/sample-questions.js';
 
 test('cuanto antes aciertas, más puntos', () => {
@@ -39,6 +39,8 @@ test('los empates comparten puesto', () => {
 test('al quitar respuestas vacías se conserva la correcta', () => {
   const q = cleanQuestion({ text: ' Hola ', options: ['', 'uno', '', 'dos'], correct: 3 });
   assert.deepEqual(q, { text: 'Hola', options: ['uno', 'dos'], correct: 1, time: 20, note: '' });
+  const long = 'a'.repeat(900);
+  assert.deepEqual(cleanQuestion({ text: long, options: [long, 'b'], correct: 0 }).options, [long, 'b']);
   assert.throws(() => cleanQuestion({ text: 'x', options: ['a', 'b', ''], correct: 2 }), /correcta/);
   assert.throws(() => cleanQuestion({ text: 'x', options: ['a'], correct: 0 }), /dos respuestas/);
   assert.throws(() => cleanQuestion({ options: ['a', 'b'], correct: 0 }), /texto/);
@@ -51,11 +53,11 @@ test('las preguntas de prueba son válidas y los códigos, legibles', () => {
 
 const make = (n) => Array.from({ length: n }, (_, i) => ({ text: `Pregunta ${i}`, options: ['a', 'b'], correct: 0 }));
 
-test('repartir no pierde ni repite preguntas y respeta el máximo', () => {
+test('repartir no pierde ni repite preguntas y respeta el tamaño', () => {
   for (const n of [1, 20, 21, 40, 45]) {
     const groups = dealQuestions(make(n));
-    assert.equal(groups.length, Math.ceil(n / MAX_QUESTIONS));
-    assert.ok(groups.every((g) => g.length <= MAX_QUESTIONS));
+    assert.equal(groups.length, Math.ceil(n / DEAL_SIZE));
+    assert.ok(groups.every((g) => g.length <= DEAL_SIZE));
     assert.equal(new Set(groups.flat().map((q) => q.text)).size, n);
   }
   assert.notDeepEqual(dealQuestions(make(20), () => 0)[0], make(20));
@@ -66,7 +68,7 @@ test('el archivo puede traer partidas o una lista suelta', () => {
   const file = readQuizFile({ partidas: [{ name: 'Una', questions: make(20) }, { questions: make(3) }] });
   assert.deepEqual(file.sets.map((s) => [s.name, s.questions.length]), [['Una', 20], ['Partida 2', 3]]);
   assert.deepEqual(file.loose, []);
-  assert.throws(() => readQuizFile({ partidas: [{ name: 'Una', questions: make(21) }] }), /caben 20/);
+  assert.equal(readQuizFile({ partidas: [{ name: 'Una', questions: make(75) }] }).sets[0].questions.length, 75);
   assert.throws(() => readQuizFile({ partidas: [{ name: 'Una', questions: [...make(2), ...make(1)] }] }), /se repite/);
   assert.throws(() => readQuizFile({ hola: 1 }), /no es un quiz/);
 });
