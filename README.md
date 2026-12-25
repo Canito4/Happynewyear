@@ -7,7 +7,7 @@ Un concurso en directo para la fiesta de fin de año. La pantalla grande muestra
 - **Canciones y audios:** cada pregunta puede llevar un trozo de canción o una nota de voz, que suena en la pantalla grande mientras se responde.
 - **Organizadores:** un panel para añadir preguntas, fotos, audios y anécdotas, también desde el móvil.
 - **Fotos:** una para la pregunta y otra para la respuesta, que sale en la pantalla grande al descubrirla.
-- **Partidas preparadas:** varias partidas listas para jugar, de hasta 20 preguntas cada una.
+- **Partidas preparadas:** varias partidas listas para jugar, con las preguntas que quieras.
 
 ## Cómo se juega
 
@@ -80,6 +80,6 @@ El panel importa archivos JSON con una lista de preguntas:
 ]
 ```
 
-Esas preguntas quedan sueltas. Para traerlas ya repartidas, usa `{ "partidas": [{ "name": "Partida 1", "questions": [ … ] }] }`, con 20 preguntas como mucho en cada una. Es también el formato de **Descargar copia**.
+Esas preguntas quedan sueltas. Para traerlas ya repartidas, usa `{ "partidas": [{ "name": "Partida 1", "questions": [ … ] }] }`. Es también el formato de **Descargar copia**.
 
 `correct` empieza a contar en 0. Se pueden añadir `photo` (foto de la pregunta) y `answerPhoto` (foto de la respuesta) con una imagen `data:image/…`, y `audio` con un sonido `data:audio/…`.
