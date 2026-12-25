@@ -2,6 +2,7 @@
 
 export const LEAD_MS = 4000; // tiempo para leer la pregunta antes de ver las respuestas
 export const MAX_POINTS = 1000;
+export const MAX_QUESTIONS = 20; // por partida
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sin 0/O ni 1/I/L
 
 export function newCode(random = Math.random) {
@@ -59,4 +60,42 @@ export function cleanQuestion(raw) {
   if (correct < 0) throw new Error('Marca cuál es la respuesta correcta.');
   const time = Math.min(Math.max(Math.round(Number(raw.time)) || 20, 5), 120);
   return { text, options: options.map((o) => o.text), correct, time, note: String(raw.note ?? '').trim() };
+}
+
+/**
+ * Lee un archivo del panel: una lista de preguntas (quedan sueltas) o
+ * `{ partidas: [{ name, questions }], sueltas }`. Conserva las fotos y el audio de cada una.
+ */
+export function readQuizFile(parsed) {
+  const clean = (list, where) => {
+    if (!Array.isArray(list)) throw new Error('Ese archivo no es un quiz válido.');
+    return list.map((raw, i) => {
+      try { return { ...cleanQuestion(raw), photo: raw.photo, answerPhoto: raw.answerPhoto, audio: raw.audio }; } catch (e) { throw new Error(`${where}, pregunta ${i + 1}: ${e.message}`); }
+    });
+  };
+  if (Array.isArray(parsed)) return { sets: [], loose: clean(parsed, 'Archivo') };
+  if (!Array.isArray(parsed?.partidas)) throw new Error('Ese archivo no es un quiz válido.');
+  const sets = parsed.partidas.map((set, i) => {
+    const name = String(set?.name ?? '').trim() || `Partida ${i + 1}`;
+    const questions = clean(set?.questions, name);
+    if (questions.length > MAX_QUESTIONS) throw new Error(`${name}: como mucho caben ${MAX_QUESTIONS} preguntas.`);
+    const repeated = questions.find((q, j) => questions.findIndex((other) => sameText(other, q)) < j);
+    if (repeated) throw new Error(`${name}: se repite «${repeated.text}».`);
+    return { name, questions };
+  });
+  return { sets, loose: clean(parsed.sueltas ?? [], 'Sueltas') };
+}
+
+export const sameText = (a, b) => a.text.trim().toLowerCase() === b.text.trim().toLowerCase();
+
+/** Mezcla las preguntas y las reparte en el menor número de partidas, de tamaño parecido. */
+export function dealQuestions(questions, random = Math.random) {
+  const mixed = [...questions];
+  for (let i = mixed.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [mixed[i], mixed[j]] = [mixed[j], mixed[i]];
+  }
+  const groups = Array.from({ length: Math.ceil(mixed.length / MAX_QUESTIONS) }, () => []);
+  mixed.forEach((q, i) => groups[i % groups.length].push(q));
+  return groups;
 }

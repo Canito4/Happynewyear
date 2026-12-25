@@ -22,6 +22,7 @@ export function screenView(root) {
   let revealing = false;
   let clipKey = null;
   let nextClip = {}; // audio de la siguiente pregunta, descargado con antelación
+  let answerPhoto = {}; // foto de la respuesta; solo se ve aquí, no llega a los móviles
 
   const releaseScreen = keepAwake();
   const ticker = setInterval(() => { onTick(); render(); }, 150);
@@ -33,6 +34,7 @@ export function screenView(root) {
     answersKey = photoKey = shown = undefined;
     clipKey = null;
     nextClip = {};
+    answerPhoto = {};
     stopClip();
     data = {};
     code = value;
@@ -72,6 +74,15 @@ export function screenView(root) {
     return nextClip.data;
   }
 
+  function followAnswerPhoto() {
+    const { state, questions } = data;
+    const q = state.qKey && questions[state.index];
+    if (!q?.hasAnswerPhoto || answerPhoto.id === q.id) return;
+    const wanted = answerPhoto = { id: q.id };
+    read(`quiz/answerPhotos/${q.id}`).then((src) => { wanted.src = src; render(); }, () => { if (answerPhoto === wanted) answerPhoto = {}; });
+  }
+  const answerSrc = () => (data.questions[data.state.index]?.id === answerPhoto.id ? answerPhoto.src : null);
+
   function followClip() {
     const { state, questions } = data;
     const wanted = state.phase === 'question' ? state.qKey : null;
@@ -97,6 +108,7 @@ export function screenView(root) {
     const open = state.phase === 'question' && serverNow() >= state.opensAt;
     const key = JSON.stringify([
       state.phase, state.qKey, open, Boolean(photo),
+      state.phase === 'reveal' && Boolean(answerSrc()),
       state.phase === 'lobby' && players,
       ['ranking', 'final'].includes(state.phase) && [players, data.scores],
     ]);
@@ -107,6 +119,7 @@ export function screenView(root) {
     root.dataset.screen = state.phase;
     root.replaceChildren(...screens[state.phase](), controls());
     followClip();
+    followAnswerPhoto();
     if (!before) return; // al recargar no se repiten sonidos
     if (state.phase === 'question' && open && !before[2]) play('open');
     if (state.phase === 'reveal' && before[0] !== 'reveal') play('reveal');
@@ -162,6 +175,7 @@ export function screenView(root) {
   }
 
   const picture = () => photo && h('img', { className: 'q-photo', src: photo, alt: 'Foto de la pregunta' });
+  const answerPicture = () => (answerSrc() ? h('img', { className: 'q-photo', src: answerSrc(), alt: 'Foto de la respuesta' }) : picture());
 
   const screens = {
     lobby() {
@@ -213,7 +227,7 @@ export function screenView(root) {
       const { state } = data;
       return [
         h('h1', { className: 'q-text' }, state.text),
-        h('div', { className: 'stage' }, picture(), state.note && h('p', { className: 'note' }, state.note)),
+        h('div', { className: 'stage' }, answerPicture(), state.note && h('p', { className: 'note' }, state.note)),
         options(state, true),
       ];
     },
