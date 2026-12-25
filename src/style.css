@@ -154,6 +154,12 @@ label, legend { font-weight: 650; }
 .panel { width: min(100%, 52rem); margin: 0 auto; gap: 1.6rem; }
 .panel-head { display: grid; gap: 1rem; }
 .panel section { display: grid; gap: 1rem; }
+.sets { display: grid; gap: 1rem; }
+.sets:empty { display: none; }
+.set { padding: 1.1rem; border: 1px solid var(--line); border-radius: 0.9rem; }
+.set h3 { margin: 0; font-size: 1.15rem; font-weight: 750; }
+.set .q-summary { flex-basis: 9rem; }
+.set summary { padding: 0.4rem 0; color: var(--soft); cursor: pointer; }
 .questions { display: grid; }
 .questions li { display: flex; flex-wrap: wrap; gap: 0.7rem 1.2rem; justify-content: space-between; align-items: center; padding: 0.9rem 0; border-top: 1px solid var(--line); }
 .q-summary { flex: 1 1 16rem; display: grid; gap: 0.2rem; min-width: 0; overflow-wrap: anywhere; }

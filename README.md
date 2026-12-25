@@ -6,15 +6,19 @@ Un concurso en directo para la fiesta de fin de año. La pantalla grande muestra
 - **Pantalla grande:** QR, preguntas y fotos, tiempo en forma de doce uvas, clasificación y podio.
 - **Canciones y audios:** cada pregunta puede llevar un trozo de canción o una nota de voz, que suena en la pantalla grande mientras se responde.
 - **Organizadores:** un panel para añadir preguntas, fotos, audios y anécdotas, también desde el móvil.
+- **Fotos:** una para la pregunta y otra para la respuesta, que sale en la pantalla grande al descubrirla.
+- **Partidas preparadas:** varias partidas listas para jugar, de hasta 20 preguntas cada una.
 
 ## Cómo se juega
 
 1. Entra en el panel (`…/#/panel`) con la clave de organizador y prepara las preguntas.
-2. Pulsa **Nueva partida**. Se abre la pantalla grande (`…/#/pantalla`), pensada para una tele o un portátil.
+2. Pulsa **Jugar** en una de las partidas preparadas. Se abre la pantalla grande (`…/#/pantalla`), pensada para una tele o un portátil.
 3. Los invitados escanean el QR. Para quitar a alguien de la lista, toca su nombre dos veces.
 4. Avanza con el botón amarillo, la barra espaciadora o la flecha derecha.
 
-Las preguntas se copian al crear la partida: si cambias alguna después, crea una partida nueva. Si se recarga un móvil o la pantalla grande, la partida continúa donde estaba. Solo se guarda la última partida.
+Cada pregunta pertenece a una sola partida preparada o queda suelta. **Repartir en partidas** mezcla las sueltas y crea con ellas las partidas necesarias. Una partida preparada se puede jugar las veces que quieras.
+
+Las preguntas se copian al pulsar **Jugar**: si cambias alguna después, vuelve a pulsarlo. Si se recarga un móvil o la pantalla grande, la partida continúa donde estaba. Solo se guarda la última partida jugada.
 
 El otro organizador puede abrir `…/#/pantalla` en su móvil y usarlo como mando. Que pulse **Silenciar** para que no suene en los dos sitios.
 
@@ -76,4 +80,6 @@ El panel importa archivos JSON con una lista de preguntas:
 ]
 ```
 
-`correct` empieza a contar en 0. Se puede añadir `photo` con una imagen `data:image/…`, y `audio` con un sonido `data:audio/…`.
+Esas preguntas quedan sueltas. Para traerlas ya repartidas, usa `{ "partidas": [{ "name": "Partida 1", "questions": [ … ] }] }`, con 20 preguntas como mucho en cada una. Es también el formato de **Descargar copia**.
+
+`correct` empieza a contar en 0. Se pueden añadir `photo` (foto de la pregunta) y `answerPhoto` (foto de la respuesta) con una imagen `data:image/…`, y `audio` con un sonido `data:audio/…`.

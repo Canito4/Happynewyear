@@ -8,8 +8,14 @@ export async function loadQuestions() {
   return Object.entries(all).map(([id, q]) => ({ id, ...q })).sort((a, b) => a.order - b.order);
 }
 
-export async function createGame() {
-  const questions = await loadQuestions();
+export async function loadSets() {
+  const all = (await read('quiz/sets')) || {};
+  return Object.entries(all).map(([id, set]) => ({ id, ...set })).sort((a, b) => a.order - b.order);
+}
+
+/** Abre una partida para jugar con las preguntas de una de las preparadas. */
+export async function createGame(setId) {
+  const questions = (await loadQuestions()).filter((q) => q.set === setId);
   if (!questions.length) throw new Error('Añade al menos una pregunta antes de empezar.');
   const code = newCode();
   const old = await read('current');
