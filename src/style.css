@@ -166,6 +166,10 @@ legend { padding: 0; margin-bottom: 0.5rem; }
 .option-row { display: flex; align-items: center; gap: 0.7rem; }
 .option-row .shape { color: #fff; background: var(--c); padding: 0.4rem; width: 2.5rem; border-radius: 9px; }
 input[type='radio'] { flex: none; width: 1.7rem; min-height: 1.7rem; accent-color: var(--gold); }
+audio { width: 100%; }
+.stack { display: grid; gap: 0.6rem; min-width: 0; }
+.stack:empty { display: none; }
+.stack > button { justify-self: start; }
 .preview { display: flex; gap: 1rem; align-items: center; }
 .preview:empty { display: none; }
 .preview img { max-width: 60%; max-height: 14rem; border-radius: 10px; }

@@ -13,6 +13,7 @@
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "firebase": "^13.5.1",
+    "ogg-opus-decoder": "^1.7.5",
     "qrcode-generator": "^2.0.4"
   },
   "devDependencies": {
