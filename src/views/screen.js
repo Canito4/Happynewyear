@@ -2,7 +2,7 @@ import qrcode from 'qrcode-generator';
 import { read, serverNow, watch } from '../firebase.js';
 import { creditsStep, ranking } from '../game.js';
 import { askQuestion, endCredits, finish, playCredits, removePlayer, revealAnswer, showRanking } from '../host.js';
-import { isMuted, play, startClip, stopClip, toggleMuted, wakeAudio } from '../sound.js';
+import { hushScene, isMuted, play, playScene, startClip, stopClip, toggleMuted, wakeAudio } from '../sound.js';
 import { action, confetti, confirmButton, grapes, h, keepAwake, shape } from '../ui.js';
 
 const GRACE_MS = 900; // margen para respuestas que salieron a tiempo por una red lenta
@@ -24,7 +24,7 @@ export function screenView(root) {
   let nextClip = {}; // audio de la siguiente pregunta, descargado con antelación
   let answerPhoto = {}; // foto de la respuesta; solo se ve aquí, no llega a los móviles
 
-  let credits; // { title, photos } de la entradilla; null si no hay
+  let credits; // escenas de la entradilla; null si no hay
   let creditsLoad;
   let endingCredits = false;
 
@@ -79,7 +79,7 @@ export function screenView(root) {
   }
 
   function loadCredits() {
-    creditsLoad ??= read('quiz/credits').then((v) => { credits = v?.photos?.length ? v : null; }, () => { credits = null; }).then(render);
+    creditsLoad ??= read('quiz/credits').then((v) => { credits = v?.scenes?.length ? v.scenes : null; }, () => { credits = null; }).then(render);
     return creditsLoad;
   }
 
@@ -138,6 +138,7 @@ export function screenView(root) {
     const before = shown && JSON.parse(shown);
     shown = key;
     onTick = () => {};
+    if (state.phase !== 'credits') hushScene();
     root.dataset.screen = state.phase;
     root.replaceChildren(...screens[state.phase](), controls());
     fitText();
@@ -146,7 +147,6 @@ export function screenView(root) {
     if (['lobby', 'credits'].includes(state.phase)) loadCredits();
     if (!before) return; // al recargar no se repiten sonidos
     if (state.phase === 'question' && open && !before[2]) play('open');
-    if (state.phase === 'credits' && before[0] !== 'credits') play('reveal');
     if (state.phase === 'reveal' && before[0] !== 'reveal') play('reveal');
     if (state.phase === 'final' && before[0] !== 'final') { play('final'); confetti(); }
   }
@@ -237,12 +237,20 @@ export function screenView(root) {
     },
     credits() {
       const { startsAt } = data.state;
-      const slides = [h('h1', {}, credits?.title || ''), ...(credits?.photos || []).map((src) => h('img', { src, alt: '' }))];
+      const scenes = credits || [];
+      const slides = scenes.map(({ look, lines = [], photo: src, focus = [50, 50] }) => h('div', { className: `scene ${look}`, style: `--fx:${focus[0]}%;--fy:${focus[1]}%` },
+        src && h('img', { className: 'back', src, alt: '' }),
+        src && h('div', { className: 'print' }, h('img', { src, alt: '' })),
+        lines.length > 0 && h('h1', {}, lines.map((line) => h('span', {}, line)))));
+      let step;
       onTick = () => {
         if (credits === undefined) return; // aún se está descargando
-        const step = creditsStep(serverNow() - startsAt, slides.length - 1);
-        if (step === slides.length - 1) leaveCredits().catch(console.error);
-        else slides.forEach((slide, i) => slide.classList.toggle('on', i === step + 1));
+        const next = creditsStep(serverNow() - startsAt, scenes);
+        if (next === scenes.length) { leaveCredits().catch(console.error); return; }
+        if (next === step) return;
+        step = next;
+        slides.forEach((slide, i) => slide.classList.toggle('on', i === step));
+        playScene(scenes[step].look);
       };
       onTick();
       return [h('div', { className: 'credits' }, slides)];
@@ -309,6 +317,7 @@ export function screenView(root) {
     window.removeEventListener('keydown', wakeAudio);
     window.removeEventListener('pointerdown', wakeAudio);
     stopClip();
+    hushScene();
     releaseScreen();
     stopCurrent();
     stopAnswers();

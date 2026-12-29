@@ -28,7 +28,7 @@ export async function createGame(setId) {
   return code;
 }
 
-/** Entradilla con el rótulo y las fotos de `quiz/credits`, antes de la primera pregunta. */
+/** Entradilla con las escenas de `quiz/credits`, antes de la primera pregunta. */
 export const playCredits = (code, total) => write(`games/${code}/state`, { phase: 'credits', total, startsAt: serverNow() });
 
 export async function endCredits(code, questions) {

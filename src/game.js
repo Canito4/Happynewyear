@@ -1,8 +1,6 @@
 // Lógica del juego, sin interfaz ni Firebase, para poder probarla con `npm test`.
 
 export const LEAD_MS = 4000; // tiempo para leer la pregunta antes de ver las respuestas
-export const CREDITS_TITLE_MS = 4000; // rótulo inicial de la entradilla
-export const CREDITS_PHOTO_MS = 3000; // cada foto de la entradilla
 export const MAX_POINTS = 1000;
 export const DEAL_SIZE = 20; // tamaño de las partidas al repartir; a mano caben las que se quiera
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sin 0/O ni 1/I/L
@@ -11,10 +9,11 @@ export function newCode(random = Math.random) {
   return Array.from({ length: 5 }, () => CODE_CHARS[Math.floor(random() * CODE_CHARS.length)]).join('');
 }
 
-/** Qué toca en la entradilla: -1 es el rótulo, 0… la foto y `photoCount`, que ha terminado. */
-export function creditsStep(elapsedMs, photoCount) {
-  if (elapsedMs < CREDITS_TITLE_MS) return -1;
-  return Math.min(Math.floor((elapsedMs - CREDITS_TITLE_MS) / CREDITS_PHOTO_MS), photoCount);
+/** Qué escena de la entradilla toca, según lo que dura cada una. Al terminar devuelve `scenes.length`. */
+export function creditsStep(elapsedMs, scenes) {
+  let end = 0;
+  const step = scenes.findIndex((scene) => elapsedMs < (end += scene.ms));
+  return step < 0 ? scenes.length : step;
 }
 
 /** De 1000 puntos (respuesta instantánea) a 500 (en el último segundo). Fallar da 0. */

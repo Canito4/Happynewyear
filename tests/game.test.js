@@ -73,6 +73,7 @@ test('el archivo puede traer partidas o una lista suelta', () => {
   assert.throws(() => readQuizFile({ hola: 1 }), /no es un quiz/);
 });
 
-test('la entradilla pasa del rótulo a cada foto y termina', () => {
-  assert.deepEqual([0, 3999, 4000, 6999, 7000, 9999, 10000, 60000].map((ms) => creditsStep(ms, 2)), [-1, -1, 0, 0, 1, 1, 2, 2]);
+test('la entradilla pasa por todas sus escenas y termina', () => {
+  const scenes = [{ ms: 4000 }, { ms: 3000 }];
+  assert.deepEqual([-50, 0, 3999, 4000, 6999, 7000, 60000].map((ms) => creditsStep(ms, scenes)), [0, 0, 0, 1, 1, 2, 2]);
 });
