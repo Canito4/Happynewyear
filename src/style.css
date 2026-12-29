@@ -123,6 +123,11 @@ label, legend { font-weight: 650; }
 .on.slam .print { animation: throw 0.3s cubic-bezier(0.3, 0, 0.6, 1.4) both, punch 0.16s 1.3s ease-in forwards; }
 .on.finale .print { animation: throw 0.3s cubic-bezier(0.3, 0, 0.6, 1.4) both, creep 2.8s 1.3s ease-out forwards; }
 .on.slam::after, .on.finale::after { content: ''; position: absolute; inset: 0; background: #fff; pointer-events: none; animation: flash 0.45s ease-out both; }
+.scene.go { background: radial-gradient(circle, #24604f, var(--bottle) 70%); }
+.go span:last-child { color: var(--gold); font-size: 1.5em; }
+.on.go h1 span:first-child { animation: rise 0.4s ease-out both; }
+.on.go h1 span:last-child { animation: pop 0.5s 0.7s cubic-bezier(0.2, 1.8, 0.4, 1) both, bounce 0.4s 1.5s ease-in-out 4 alternate; }
+@keyframes bounce { to { scale: 1.08; } }
 @keyframes dolly { from { opacity: 0; scale: 1; } 20% { opacity: 1; } to { scale: 1.12; } }
 @keyframes rise { from { opacity: 0; translate: 0 4vh; } }
 @keyframes pop { from { opacity: 0; scale: 0.2; rotate: -12deg; } }

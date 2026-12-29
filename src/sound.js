@@ -134,6 +134,16 @@ const scenes = {
     [[233, 233], [220, 220], [208, 208]].forEach(([from, to], i) => slide('sawtooth', from, to, 1.3 + i * 0.45, 0.42, 0.22, 1100));
     slide('sawtooth', 196, 139, 2.65, 1.5, 0.24, 1000);
   },
+  // Carrerilla hacia arriba y acorde de fiesta.
+  go() {
+    [262, 330, 392, 523, 659].forEach((f, i) => brass([f, f * 1.5], i * 0.13, 0.16));
+    boom(0.75);
+    brass([262, 392, 523, 659, 784], 0.75, 0.35, 0.08);
+    brass([349, 440, 523, 698], 1.15, 0.3, 0.08);
+    brass([392, 523, 659, 784, 1047], 1.5, 1.7, 0.08);
+    boom(1.5, 0.4);
+    noise(7000, 5000, 1.5, 1.4, 0.18);
+  },
 };
 
 /** Sonido de una escena de la entradilla. Corta el de la anterior. */
