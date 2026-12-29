@@ -98,15 +98,17 @@ const boom = (start, volume = 0.5) => { slide('sine', 150, 38, start, 0.55, volu
 const shutter = (start) => { noise(5000, 3500, start, 0.05, 0.5); noise(3000, 2200, start + 0.09, 0.06, 0.4); };
 
 const scenes = {
-  // Fanfarria muy solemne, de productora de cine.
+  // Presentación solemne, redoble, y golpe con fanfarria cuando cae el nombre a los 3 segundos.
   opening() {
-    boom(0, 0.35);
-    brass([196, 294], 0, 0.45);
-    brass([196, 294], 0.5, 0.2);
-    brass([262, 392], 0.75, 0.7);
-    brass([330, 494], 1.5, 0.4);
-    brass([262, 330, 392, 523], 1.95, 3.6, 0.075);
-    boom(1.95, 0.4);
+    boom(0, 0.3);
+    brass([131, 196], 0.6, 1.9, 0.08);
+    for (let t = 2; t < 2.95; t += 0.055) noise(1900, 1500, t, 0.07, 0.1 + (t - 2) * 0.35);
+    boom(3, 0.5);
+    brass([262, 330, 392, 523], 3, 0.5, 0.075);
+    [784, 1047, 1319].forEach((f, i) => slide('triangle', f, f, 3.7 + i * 0.09, 0.4, 0.14)); // aparece el emblema
+    brass([349, 440, 523], 4.1, 0.3, 0.075);
+    brass([392, 494, 587], 4.5, 0.3, 0.075);
+    brass([262, 330, 392, 523, 659], 4.9, 2.4, 0.07);
   },
   // La aguja raya el disco, silencio incómodo y campanazo de sospecha.
   doubt() {

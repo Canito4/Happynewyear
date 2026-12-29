@@ -238,9 +238,10 @@ export function screenView(root) {
     credits() {
       const { startsAt } = data.state;
       const scenes = credits || [];
-      const slides = scenes.map(({ look, lines = [], photo: src, focus = [50, 50] }) => h('div', { className: `scene ${look}`, style: `--fx:${focus[0]}%;--fy:${focus[1]}%` },
+      const slides = scenes.map(({ look, lines = [], photo: src, emblem, focus = [50, 50] }) => h('div', { className: `scene ${look}`, style: `--fx:${focus[0]}%;--fy:${focus[1]}%` },
         src && h('img', { className: 'back', src, alt: '' }),
         src && h('div', { className: 'print' }, h('img', { src, alt: '' })),
+        emblem && h('img', { className: 'emblem', src: emblem, alt: '' }),
         lines.length > 0 && h('h1', {}, lines.map((line) => h('span', {}, line)))));
       let step;
       onTick = () => {

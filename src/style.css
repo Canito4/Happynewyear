@@ -111,12 +111,16 @@ label, legend { font-weight: 650; }
 .scene h1 { display: grid; gap: 0.3em; padding: 0 5vw; text-align: center; font-size: clamp(2.2rem, 13vh, 9rem); }
 .print img { display: block; max-width: 84vw; max-height: 80vh; }
 .opening .print img { width: 100vw; height: 100vh; max-width: none; max-height: none; object-fit: cover; object-position: 50% 20%; }
-.opening h1 { align-self: end; padding-bottom: 13vh; font-size: clamp(2rem, 11vh, 7.5rem); color: var(--gold); text-shadow: 0 0.04em 0.35em #000, 0 0 0.12em #000; }
+.opening .emblem { align-self: start; margin-top: 5vh; height: 40vh; filter: drop-shadow(0 1.5vh 3vh #000a); }
+.opening h1 { align-self: end; padding-bottom: 9vh; gap: 0.1em; font-size: clamp(1.6rem, 8vh, 5.5rem); text-shadow: 0 0.04em 0.35em #000, 0 0 0.12em #000; }
+.opening h1 span:last-child { color: var(--gold); font-size: 2.6em; }
 .doubt span:last-child { color: var(--gold); font-size: 1.35em; }
 .slam .print, .finale .print { padding: 1.4vh 1.4vh 5vh; background: #fdfaf2; box-shadow: 0 2vh 7vh #000a; transform-origin: var(--fx) var(--fy); rotate: -4deg; }
 .slam:nth-child(odd) .print { rotate: 3.5deg; }
-.on.opening .print { animation: dolly 6.5s ease-out both; }
-.on.opening h1 { animation: rise 1.4s 1.5s ease-out both; }
+.on.opening .print { animation: dolly 8.5s ease-out both, dim 0.35s 3s ease-out forwards; }
+.on.opening h1 span:first-child { animation: rise 0.9s 0.7s ease-out both; }
+.on.opening h1 span:last-child { animation: stamp 0.4s 2.75s cubic-bezier(0.5, 0, 0.9, 0.6) both, bounce 0.45s 3.9s ease-in-out 8 alternate; }
+.on.opening .emblem { animation: spin 0.8s 3.6s cubic-bezier(0.2, 1.5, 0.4, 1) both, wobble 0.45s 4.6s ease-in-out 8 alternate; }
 .on.doubt h1 span:first-child { animation: rise 0.5s 0.5s ease-out both; }
 .on.doubt h1 span:last-child { animation: pop 0.45s 1.75s cubic-bezier(0.2, 1.8, 0.4, 1) both; }
 .on.drumroll h1 { animation: swell 3s ease-in both; }
@@ -128,6 +132,10 @@ label, legend { font-weight: 650; }
 .on.go h1 span:first-child { animation: rise 0.4s ease-out both; }
 .on.go h1 span:last-child { animation: pop 0.5s 0.7s cubic-bezier(0.2, 1.8, 0.4, 1) both, bounce 0.4s 1.5s ease-in-out 4 alternate; }
 @keyframes bounce { to { scale: 1.08; } }
+@keyframes dim { to { filter: blur(10px) brightness(0.35); } }
+@keyframes stamp { from { opacity: 0; scale: 4; rotate: -8deg; } }
+@keyframes spin { from { opacity: 0; scale: 0; rotate: -400deg; } }
+@keyframes wobble { from { rotate: -4deg; } to { rotate: 4deg; } }
 @keyframes dolly { from { opacity: 0; scale: 1; } 20% { opacity: 1; } to { scale: 1.12; } }
 @keyframes rise { from { opacity: 0; translate: 0 4vh; } }
 @keyframes pop { from { opacity: 0; scale: 0.2; rotate: -12deg; } }
