@@ -41,3 +41,34 @@ jobs:
     steps:
       - id: pages
         uses: actions/deploy-pages@v5
+
+  # Segunda dirección, en Firebase Hosting. Hasta que exista el secreto no hace nada.
+  firebase:
+    if: github.ref == 'refs/heads/main'
+    needs: comprobar
+    runs-on: ubuntu-latest
+    concurrency:
+      group: firebase
+    steps:
+      - id: clave
+        env:
+          CLAVE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$CLAVE" ]; then echo "lista=si" >> "$GITHUB_OUTPUT"; else echo "::notice::Falta el secreto FIREBASE_SERVICE_ACCOUNT: no se publica en Firebase Hosting."; fi
+      - if: steps.clave.outputs.lista
+        uses: actions/checkout@v7
+      - if: steps.clave.outputs.lista
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.clave.outputs.lista
+        run: npm ci && npm run build
+      - if: steps.clave.outputs.lista
+        env:
+          CLAVE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/clave.json
+        run: |
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          (umask 077; printf '%s' "$CLAVE" > "$GOOGLE_APPLICATION_CREDENTIALS")
+          npx --yes firebase-tools@14.27.0 deploy --only hosting --project newyear-project-2027 --non-interactive
