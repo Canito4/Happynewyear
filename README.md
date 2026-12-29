@@ -16,7 +16,7 @@ Un concurso en directo para la fiesta de fin de año. La pantalla grande muestra
 3. Los invitados escanean el QR. Para quitar a alguien de la lista, toca su nombre dos veces.
 4. Avanza con el botón amarillo, la barra espaciadora o la flecha derecha.
 
-Cada pregunta pertenece a una sola partida preparada o queda suelta. **Repartir en partidas** mezcla las sueltas y crea con ellas las partidas necesarias. Una partida preparada se puede jugar las veces que quieras.
+Cada pregunta pertenece a una sola partida preparada o queda suelta. **Nueva partida** crea una vacía, y para pasar una pregunta de una a otra basta con cambiar su partida en **Editar**. **Repartir en partidas** mezcla las sueltas y crea con ellas las partidas necesarias. Una partida preparada se puede jugar las veces que quieras.
 
 Las preguntas se copian al pulsar **Jugar**: si cambias alguna después, vuelve a pulsarlo. Si se recarga un móvil o la pantalla grande, la partida continúa donde estaba. Solo se guarda la última partida jugada.
 

@@ -30,7 +30,9 @@ export function panelView(root) {
   root.append(
     h('header', { className: 'panel-head' }, h('h1', {}, 'Panel del quiz'), gameBox),
     h('section', {},
-      h('div', { className: 'row between' }, h('h2', {}, 'Partidas preparadas'), h('button', { type: 'button', className: 'primary', onclick: () => edit() }, 'Añadir pregunta')),
+      h('div', { className: 'row between' }, h('h2', {}, 'Partidas preparadas'), h('div', { className: 'row' },
+          h('button', { type: 'button', onclick: () => createSet() }, 'Nueva partida'),
+          h('button', { type: 'button', className: 'primary', onclick: () => edit() }, 'Añadir pregunta'))),
       editor, list,
       h('div', { className: 'row' }, samples,
         h('button', { type: 'button', className: 'quiet', onclick: () => file.click() }, 'Importar archivo'),
@@ -48,9 +50,10 @@ export function panelView(root) {
       const own = inSet(set.id);
       const play = async () => { await createGame(set.id); location.hash = '#/pantalla'; };
       return block(set.id, set.name, own, [
-        current
+        current && own.length
           ? confirmButton('Jugar', 'Se cierra la partida abierta. ¿Seguro?', play, 'primary')
           : h('button', { type: 'button', className: 'primary', disabled: !own.length, onclick: action(play) }, 'Jugar'),
+        h('button', { type: 'button', className: 'quiet', ariaLabel: `Añadir pregunta a ${set.name}`, onclick: () => edit(null, set.id) }, 'Añadir pregunta'),
         confirmButton('Deshacer', 'Sus preguntas quedan sueltas. ¿Seguro?', () => patch({
           [`quiz/sets/${set.id}`]: null,
           ...Object.fromEntries(own.map((q) => [`quiz/questions/${q.id}/set`, null])),
@@ -70,6 +73,24 @@ export function panelView(root) {
       own.length > 0 && h('details', { open: unfolded.has(id), ontoggle: (e) => { unfolded[e.target.open ? 'add' : 'delete'](id); } },
         h('summary', {}, 'Ver preguntas'),
         h('ol', { className: 'questions' }, own.map(item))));
+  }
+
+  /** Pide un nombre y crea una partida vacía, lista para llenarla de preguntas. */
+  function createSet() {
+    const suggested = newSet(0).name;
+    const name = h('input', { id: 'set-name', placeholder: suggested });
+    editor.replaceChildren(h('form', { className: 'card editor', onsubmit: action(async () => {
+      const chosen = name.value.trim() || suggested;
+      if (sets.some((set) => set.name.toLowerCase() === chosen.toLowerCase())) throw new Error(`Ya hay una partida que se llama «${chosen}».`);
+      await patch({ [`quiz/sets/${newId()}`]: newSet(0, chosen) });
+      editor.replaceChildren();
+      toast(`«${chosen}» creada. Ya puedes añadirle preguntas.`);
+    }) },
+    h('h2', {}, 'Nueva partida'),
+    h('label', { htmlFor: 'set-name' }, 'Nombre'), name,
+    h('div', { className: 'row' }, h('button', { className: 'primary' }, 'Crear partida'), h('button', { type: 'button', className: 'quiet', onclick: () => editor.replaceChildren() }, 'Cancelar'))));
+    editor.firstChild.scrollIntoView({ block: 'nearest' });
+    name.focus();
   }
 
   /** Mezcla las preguntas sueltas y crea con ellas las partidas que hagan falta. */
@@ -155,7 +176,7 @@ export function panelView(root) {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
-  async function edit(q) {
+  async function edit(q, setId) {
     const [photo, answerPhoto] = await Promise.all([
       q?.hasPhoto ? read(`quiz/photos/${q.id}`) : null,
       q?.hasAnswerPhoto ? read(`quiz/answerPhotos/${q.id}`) : null,
@@ -165,7 +186,7 @@ export function panelView(root) {
     const radios = [0, 1, 2, 3].map((i) => h('input', { type: 'radio', name: 'correct', checked: q ? q.correct === i : false, ariaLabel: `La respuesta ${i + 1} es la correcta` }));
     const time = h('select', { id: 'q-time' }, [10, 15, 20, 30, 45, 60].map((s) => h('option', { value: s, selected: s === (q?.time || 20) }, `${s} segundos`)));
     if (q && ![...time.options].some((o) => Number(o.value) === q.time)) time.append(h('option', { value: q.time, selected: true }, `${q.time} segundos`));
-    const chosen = q ? q.set : sets[0]?.id;
+    const chosen = q ? q.set : setId || sets[0]?.id;
     const setPicker = h('select', { id: 'q-set' },
       sets.map((set) => h('option', { value: set.id, selected: set.id === chosen }, set.name)),
       h('option', { value: '', selected: !sets.some((set) => set.id === chosen) }, 'Suelta, sin partida'));
