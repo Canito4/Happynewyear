@@ -20,6 +20,8 @@ Cada pregunta pertenece a una sola partida preparada o queda suelta. **Nueva par
 
 Las preguntas se copian al pulsar **Jugar**: si cambias alguna después, vuelve a pulsarlo. Si se recarga un móvil o la pantalla grande, la partida continúa donde estaba. Solo se guarda la última partida jugada.
 
+Si en la base de datos hay una entradilla (`quiz/credits`, con `title` y una lista `photos` de imágenes en data URL), al pulsar **Empezar** salen el rótulo y las fotos antes de la primera pregunta. **Saltar** la corta. No está en el panel ni en la copia que descarga.
+
 El otro organizador puede abrir `…/#/pantalla` en su móvil y usarlo como mando. Que pulse **Silenciar** para que no suene en los dos sitios.
 
 Para poner una canción o un audio hace falta el archivo (MP3, M4A, nota de voz de WhatsApp…); no sirven enlaces de Spotify ni de YouTube. El panel guarda solo el trozo elegido, de hasta 30 segundos.

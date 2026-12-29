@@ -28,6 +28,13 @@ export async function createGame(setId) {
   return code;
 }
 
+/** Entradilla con el rótulo y las fotos de `quiz/credits`, antes de la primera pregunta. */
+export const playCredits = (code, total) => write(`games/${code}/state`, { phase: 'credits', total, startsAt: serverNow() });
+
+export async function endCredits(code, questions) {
+  if ((await read(`games/${code}/state/phase`)) === 'credits') await askQuestion(code, questions, 0); // si no, otra pantalla ya lo hizo
+}
+
 export async function askQuestion(code, questions, index) {
   const q = questions[index];
   const qKey = `q${index}`;

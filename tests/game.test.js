@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { pointsFor, scoreQuestion, countChoices, ranking, cleanQuestion, newCode, readQuizFile, dealQuestions, DEAL_SIZE } from '../src/game.js';
+import { creditsStep, pointsFor, scoreQuestion, countChoices, ranking, cleanQuestion, newCode, readQuizFile, dealQuestions, DEAL_SIZE } from '../src/game.js';
 import { sampleQuestions } from '../src/sample-questions.js';
 
 test('cuanto antes aciertas, más puntos', () => {
@@ -71,4 +71,8 @@ test('el archivo puede traer partidas o una lista suelta', () => {
   assert.equal(readQuizFile({ partidas: [{ name: 'Una', questions: make(75) }] }).sets[0].questions.length, 75);
   assert.throws(() => readQuizFile({ partidas: [{ name: 'Una', questions: [...make(2), ...make(1)] }] }), /se repite/);
   assert.throws(() => readQuizFile({ hola: 1 }), /no es un quiz/);
+});
+
+test('la entradilla pasa del rótulo a cada foto y termina', () => {
+  assert.deepEqual([0, 3999, 4000, 6999, 7000, 9999, 10000, 60000].map((ms) => creditsStep(ms, 2)), [-1, -1, 0, 0, 1, 1, 2, 2]);
 });

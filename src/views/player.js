@@ -113,6 +113,7 @@ export function playView(root, code) {
       h('button', { className: 'primary' }, 'Unirme'))];
     },
     lobby: () => [message(`¡Estás dentro, ${data.players[uid].name}!`, 'Tu nombre ya sale en la pantalla. Empezamos cuando estemos todos.')],
+    credits: () => [message('¡Empezamos!', 'Mira la pantalla grande.'), footer()],
     question() {
       const { state } = data;
       const open = serverNow() >= state.opensAt;
