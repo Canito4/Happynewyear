@@ -251,6 +251,7 @@ export function screenView(root) {
         step = next;
         slides.forEach((slide, i) => slide.classList.toggle('on', i === step));
         playScene(scenes[step].look);
+        if (scenes[step].look === 'go') confetti();
       };
       onTick();
       return [h('div', { className: 'credits' }, slides)];

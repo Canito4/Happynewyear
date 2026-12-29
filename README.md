@@ -20,7 +20,7 @@ Cada pregunta pertenece a una sola partida preparada o queda suelta. **Nueva par
 
 Las preguntas se copian al pulsar **Jugar**: si cambias alguna después, vuelve a pulsarlo. Si se recarga un móvil o la pantalla grande, la partida continúa donde estaba. Solo se guarda la última partida jugada.
 
-Si en la base de datos hay una entradilla (`quiz/credits/scenes`), sale al pulsar **Empezar**, antes de la primera pregunta, y **Saltar** la corta. Cada escena lleva `ms`, `look` (`opening`, `doubt`, `drumroll`, `slam` o `finale`, que deciden la animación y el sonido) y, según el caso, `lines` con los textos, `photo` en data URL y `focus`, el punto de la foto al que se acerca, en porcentaje. No está en el panel ni en la copia que descarga.
+Si en la base de datos hay una entradilla (`quiz/credits/scenes`), sale al pulsar **Empezar**, antes de la primera pregunta, y **Saltar** la corta. Cada escena lleva `ms`, `look` (`opening`, `doubt`, `drumroll`, `slam`, `finale` o `go`, que deciden la animación y el sonido) y, según el caso, `lines` con los textos, `photo` en data URL y `focus`, el punto de la foto al que se acerca, en porcentaje. No está en el panel ni en la copia que descarga.
 
 El otro organizador puede abrir `…/#/pantalla` en su móvil y usarlo como mando. Que pulse **Silenciar** para que no suene en los dos sitios.
 
