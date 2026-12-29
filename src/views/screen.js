@@ -228,7 +228,7 @@ export function screenView(root) {
         h('section', { className: 'invite' }, box,
           h('div', {},
             h('h1', {}, 'Escanea y juega'),
-            h('p', {}, 'O entra en ', h('b', {}, `${location.host}${location.pathname}`), ' y escribe'),
+            h('p', {}, 'O entra en ', h('b', {}, `${location.host}${location.pathname}`.replace(/\/$/, '')), ' y escribe'),
             h('p', { className: 'code' }, code))),
         h('section', { className: 'people' },
           h('h2', {}, people.length ? `${people.length} en la fiesta` : 'Esperando al primer valiente'),

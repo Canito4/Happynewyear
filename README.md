@@ -36,6 +36,7 @@ Solo se hace una vez. Usa el [plan gratuito de Firebase](https://firebase.google
 4. **Acceso anónimo.** En *Security > Authentication > Sign-in method* activa **Anonymous**. Así cada móvil tiene su identidad sin pedir una cuenta.
 5. **Configuración.** En los ajustes del proyecto, *Your apps*, registra una app web (`</>`) y copia el objeto `firebaseConfig` en [`src/firebase-config.js`](src/firebase-config.js). Comprueba que incluye `databaseURL`; si no, copia la dirección que sale en Realtime Database.
 6. **GitHub Pages.** En *Settings > Pages* del repositorio, elige **GitHub Actions** como origen. Cada cambio en `main` se publica solo.
+7. **Otra dirección (opcional).** En *Hosting* de Firebase añade un sitio, que será `nombre.web.app`, y pon ese nombre en `site`, en [`firebase.json`](firebase.json). Crea una cuenta de servicio con los roles *Firebase Hosting Admin* y *API Keys Viewer*, y guarda su clave JSON en el secreto `FIREBASE_SERVICE_ACCOUNT` del repositorio. Desde entonces cada cambio en `main` se publica en las dos direcciones.
 
 `firebaseConfig` no es secreto: viaja a todos los navegadores. Lo que protege los datos son las reglas.
 
