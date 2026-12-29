@@ -1,7 +1,7 @@
 import qrcode from 'qrcode-generator';
 import { read, serverNow, watch } from '../firebase.js';
-import { ranking } from '../game.js';
-import { askQuestion, finish, removePlayer, revealAnswer, showRanking } from '../host.js';
+import { creditsStep, ranking } from '../game.js';
+import { askQuestion, endCredits, finish, playCredits, removePlayer, revealAnswer, showRanking } from '../host.js';
 import { isMuted, play, startClip, stopClip, toggleMuted, wakeAudio } from '../sound.js';
 import { action, confetti, confirmButton, grapes, h, keepAwake, shape } from '../ui.js';
 
@@ -23,6 +23,10 @@ export function screenView(root) {
   let clipKey = null;
   let nextClip = {}; // audio de la siguiente pregunta, descargado con antelación
   let answerPhoto = {}; // foto de la respuesta; solo se ve aquí, no llega a los móviles
+
+  let credits; // { title, photos } de la entradilla; null si no hay
+  let creditsLoad;
+  let endingCredits = false;
 
   const releaseScreen = keepAwake();
   const ticker = setInterval(() => { onTick(); render(); }, 150);
@@ -74,6 +78,23 @@ export function screenView(root) {
     return nextClip.data;
   }
 
+  function loadCredits() {
+    creditsLoad ??= read('quiz/credits').then((v) => { credits = v?.photos?.length ? v : null; }, () => { credits = null; }).then(render);
+    return creditsLoad;
+  }
+
+  async function start() {
+    await loadCredits();
+    if (credits) await playCredits(code, data.questions.length);
+    else await askQuestion(code, data.questions, 0);
+  }
+
+  async function leaveCredits() {
+    if (endingCredits) return;
+    endingCredits = true;
+    try { await endCredits(code, data.questions); } finally { endingCredits = false; }
+  }
+
   function followAnswerPhoto() {
     const { state, questions } = data;
     const q = state.qKey && questions[state.index];
@@ -109,6 +130,7 @@ export function screenView(root) {
     const key = JSON.stringify([
       state.phase, state.qKey, open, Boolean(photo),
       state.phase === 'reveal' && Boolean(answerSrc()),
+      state.phase === 'credits' && Boolean(credits),
       state.phase === 'lobby' && players,
       ['ranking', 'final'].includes(state.phase) && [players, data.scores],
     ]);
@@ -121,8 +143,10 @@ export function screenView(root) {
     fitText();
     followClip();
     followAnswerPhoto();
+    if (['lobby', 'credits'].includes(state.phase)) loadCredits();
     if (!before) return; // al recargar no se repiten sonidos
     if (state.phase === 'question' && open && !before[2]) play('open');
+    if (state.phase === 'credits' && before[0] !== 'credits') play('reveal');
     if (state.phase === 'reveal' && before[0] !== 'reveal') play('reveal');
     if (state.phase === 'final' && before[0] !== 'final') { play('final'); confetti(); }
   }
@@ -142,7 +166,9 @@ export function screenView(root) {
     if (!state || !questions) return null;
     const last = state.index === questions.length - 1;
     switch (state.phase) {
-      case 'lobby': return { label: 'Empezar', disabled: !players, run: () => askQuestion(code, questions, 0) };
+      case 'lobby': return { label: 'Empezar', disabled: !players, run: start };
+      // El primer segundo no cuenta, para que un doble toque en Empezar no se salte la entradilla.
+      case 'credits': return { label: 'Saltar', run: () => serverNow() - state.startsAt > 1000 && leaveCredits() };
       case 'question': return { label: 'Terminar ya', run: reveal };
       case 'reveal': return last
         ? { label: 'Ver el podio', run: () => finish(code) }
@@ -208,6 +234,18 @@ export function screenView(root) {
           h('h2', {}, people.length ? `${people.length} en la fiesta` : 'Esperando al primer valiente'),
           h('ul', {}, people.map(([uid, p]) => h('li', {}, confirmButton(p.name, `¿Quitar a ${p.name}?`, () => removePlayer(code, uid), 'name'))))),
       ];
+    },
+    credits() {
+      const { startsAt } = data.state;
+      const slides = [h('h1', {}, credits?.title || ''), ...(credits?.photos || []).map((src) => h('img', { src, alt: '' }))];
+      onTick = () => {
+        if (credits === undefined) return; // aún se está descargando
+        const step = creditsStep(serverNow() - startsAt, slides.length - 1);
+        if (step === slides.length - 1) leaveCredits().catch(console.error);
+        else slides.forEach((slide, i) => slide.classList.toggle('on', i === step + 1));
+      };
+      onTick();
+      return [h('div', { className: 'credits' }, slides)];
     },
     question() {
       const { state } = data;
