@@ -101,11 +101,36 @@ label, legend { font-weight: 650; }
 .pantalla h1 { font-size: clamp(1.8rem, 6.4vh, 4.6rem); }
 .pantalla .q-text { font-size: calc(clamp(1.8rem, 6.4vh, 4.6rem) * var(--fit, 1)); overflow-wrap: anywhere; }
 .pantalla[data-screen='credits'] { background: #000; }
-.credits { position: relative; flex: 1; min-height: 60vh; overflow: hidden; }
-.credits > * { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; scale: 1; transition: opacity 0.7s, scale 4.5s ease-out; }
-.credits > .on { opacity: 1; scale: 1.05; }
-.credits h1 { display: grid; place-items: center; padding: 0 6vw; text-align: center; font-size: clamp(2.2rem, 11vh, 8rem); color: var(--gold); }
-.credits img { object-fit: contain; }
+.pantalla[data-screen='credits'] .controls { position: relative; z-index: 1; opacity: 0.6; }
+.pantalla[data-screen='credits'] .controls :not(.primary) { visibility: hidden; }
+.credits { position: relative; flex: 1; min-height: 60vh; }
+.scene { position: fixed; inset: 0; display: grid; grid-template: 100% / 100%; place-items: center; overflow: hidden; visibility: hidden; }
+.scene.on { visibility: visible; }
+.scene > * { grid-area: 1 / 1; position: relative; }
+.scene .back { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.2; filter: blur(28px) brightness(0.4); }
+.scene h1 { display: grid; gap: 0.3em; padding: 0 5vw; text-align: center; font-size: clamp(2.2rem, 13vh, 9rem); }
+.print img { display: block; max-width: 84vw; max-height: 80vh; }
+.opening .print img { width: 100vw; height: 100vh; max-width: none; max-height: none; object-fit: cover; object-position: 50% 20%; }
+.opening h1 { align-self: end; padding-bottom: 13vh; font-size: clamp(2rem, 11vh, 7.5rem); color: var(--gold); text-shadow: 0 0.04em 0.35em #000, 0 0 0.12em #000; }
+.doubt span:last-child { color: var(--gold); font-size: 1.35em; }
+.slam .print, .finale .print { padding: 1.4vh 1.4vh 5vh; background: #fdfaf2; box-shadow: 0 2vh 7vh #000a; transform-origin: var(--fx) var(--fy); rotate: -4deg; }
+.slam:nth-child(odd) .print { rotate: 3.5deg; }
+.on.opening .print { animation: dolly 6.5s ease-out both; }
+.on.opening h1 { animation: rise 1.4s 1.5s ease-out both; }
+.on.doubt h1 span:first-child { animation: rise 0.5s 0.5s ease-out both; }
+.on.doubt h1 span:last-child { animation: pop 0.45s 1.75s cubic-bezier(0.2, 1.8, 0.4, 1) both; }
+.on.drumroll h1 { animation: swell 3s ease-in both; }
+.on.slam .print { animation: throw 0.3s cubic-bezier(0.3, 0, 0.6, 1.4) both, punch 0.16s 1.3s ease-in forwards; }
+.on.finale .print { animation: throw 0.3s cubic-bezier(0.3, 0, 0.6, 1.4) both, creep 2.8s 1.3s ease-out forwards; }
+.on.slam::after, .on.finale::after { content: ''; position: absolute; inset: 0; background: #fff; pointer-events: none; animation: flash 0.45s ease-out both; }
+@keyframes dolly { from { opacity: 0; scale: 1; } 20% { opacity: 1; } to { scale: 1.12; } }
+@keyframes rise { from { opacity: 0; translate: 0 4vh; } }
+@keyframes pop { from { opacity: 0; scale: 0.2; rotate: -12deg; } }
+@keyframes swell { from { opacity: 0; scale: 0.75; } 12% { opacity: 1; } to { scale: 1.12; } }
+@keyframes throw { from { scale: 2.4; opacity: 0; } }
+@keyframes punch { to { transform: translate(calc(50% - var(--fx)), calc(50% - var(--fy))) scale(2.3); } }
+@keyframes creep { to { transform: translate(calc(50% - var(--fx)), calc(50% - var(--fy))) scale(1.9); } }
+@keyframes flash { from { opacity: 0.85; } to { opacity: 0; } }
 .controls { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; font-size: 1rem; color: var(--soft); }
 .controls span { margin-right: auto; }
 .invite { display: flex; align-items: center; gap: 4vw; }
