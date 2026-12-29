@@ -2,6 +2,8 @@
 
 Un concurso en directo para la fiesta de fin de año. La pantalla grande muestra las preguntas y cada invitado responde desde su móvil. No hay que instalar nada ni crear cuentas.
 
+Se publica en <https://monguers.web.app> y en <https://canito4.github.io/Happynewyear/>. Las dos usan la misma base de datos.
+
 - **Invitados:** escanean el QR, escriben su nombre y responden. Solo hay una respuesta correcta, y acertar rápido da más puntos (de 1000 a 500).
 - **Pantalla grande:** QR, preguntas y fotos, tiempo en forma de doce uvas, clasificación y podio.
 - **Canciones y audios:** cada pregunta puede llevar un trozo de canción o una nota de voz, que suena en la pantalla grande mientras se responde.
